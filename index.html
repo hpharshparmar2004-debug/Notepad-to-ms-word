@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>O Level IT Quiz</title>
+<style>
+body { font-family: Arial, sans-serif; background:#f2f2f2; margin:0; padding:0;}
+.container { max-width:800px; margin:50px auto; background:#fff; padding:20px; box-shadow:0 0 10px rgba(0,0,0,0.2);}
+h2 { text-align:center; color:#333;}
+#quizPage, #resultPage { display:none;}
+button { padding:10px 20px; margin:10px 5px; border:none; border-radius:5px; cursor:pointer; }
+button#submit { background:#007bff; color:#fff; }
+button#next, button#prev, button#save { background:#6c757d; color:#fff; }
+#timer { font-size:18px; color:#333; text-align:right; }
+.nav-circles { text-align:center; margin:15px 0; }
+.nav-circles span { display:inline-block; width:25px; height:25px; line-height:25px; border-radius:50%; background:red; color:#fff; margin:2px; cursor:pointer; }
+.nav-circles span.attempted { background:green; }
+.question { margin-bottom:20px; }
+.options label { display:block; margin:8px 0; }
+#usernameDisplay { float:right; font-weight:bold; }
+.login-error { color:red; text-align:center; }
+</style>
+</head>
+<body>
+
+<div class="container" id="loginPage">
+  <h2>O Level IT Quiz Login</h2>
+  <p style="text-align:center;">Username format: rgcsm001, rgcsm002, etc.<br>Password: numeric part of username (e.g., 001)</p>
+  <input type="text" id="username" placeholder="Username" style="width:80%; padding:10px; margin:10px 0;"><br>
+  <input type="password" id="password" placeholder="Password" style="width:80%; padding:10px; margin:10px 0;"><br>
+  <button onclick="login()">Login</button>
+  <p class="login-error" id="loginError"></p>
+</div>
+
+<div class="container" id="quizPage">
+  <div id="usernameDisplay"></div>
+  <div id="timer">Time Left: 60:00</div>
+  <div class="question" id="question"></div>
+  <div class="options" id="options"></div>
+  <button id="prev" onclick="prevQuestion()">Previous</button>
+  <button id="save" onclick="saveAnswer()">Save</button>
+  <button id="next" onclick="nextQuestion()">Next</button>
+  <button id="submit" onclick="submitQuiz()">Submit</button>
+  <div class="nav-circles" id="navCircles"></div>
+</div>
+
+<div class="container" id="resultPage">
+  <h2>Quiz Result</h2>
+  <p id="score"></p>
+</div>
+
+<script>
+const questions = [
+  /* --------------------- Q1-Q100 --------------------- */
+  {question:"Which is the default file extension of MS Word 2019?", options:[".doc",".pdf",".docx",".rtf"], answer:"C"},
+  {question:"Which shortcut key is used to open a new blank document?", options:["Ctrl + N","Ctrl + M","Ctrl + O","Ctrl + Shift + N"], answer:"A"},
+  {question:"Which feature checks spelling as you type?", options:["AutoText","AutoCorrect","Spell-Check","Grammar Checker"], answer:"B"},
+  {question:"Which option is used to set page orientation?", options:["Layout → Orientation","Insert → Orientation","View → Orientation","Design → Orientation"], answer:"A"},
+  {question:"Which is NOT a view in MS Word?", options:["Print Layout","Web Layout","Draft View","Page Grid View"], answer:"D"},
+  {question:"Header appears on:", options:["Only first page","Top of every page","Bottom of every page","Only last page"], answer:"B"},
+  {question:"What is the shortcut for Paste Special?", options:["Ctrl + Shift + V","Ctrl + Alt + V","Ctrl + P","Ctrl + Shift + P"], answer:"B"},
+  {question:"Which option creates a duplicate of selected text?", options:["Cut","Copy","Paste","Undo"], answer:"B"},
+  {question:"The space between lines of text is called:", options:["Indent","Spacing","Line Spacing","Margin"], answer:"C"},
+  {question:"Which element is NOT part of the Ribbon?", options:["Tabs","Groups","Commands","Dialog Box"], answer:"D"},
+  {question:"Which feature helps to create a list with numbers?", options:["Bullets","Numbering","Outline","Format Painter"], answer:"B"},
+  {question:"Shortcut for Undo?", options:["Ctrl + Y","Ctrl + Z","Ctrl + X","Ctrl + A"], answer:"B"},
+  {question:"Which is used to adjust left or right margin?", options:["Ruler","Status Bar","Task Pane","Clipboard"], answer:"A"},
+  {question:"Which menu contains “Save As”?", options:["Insert","File","Review","Home"], answer:"B"},
+  {question:"WordArt is available under which tab?", options:["Home","Insert","Review","Layout"], answer:"B"},
+  {question:"Which tool removes formatting?", options:["Clear All Formatting","Eraser","Format Erase","Reset Button"], answer:"A"},
+  {question:"Which of the following is NOT a font style?", options:["Bold","Italic","Underline","Spacing"], answer:"D"},
+  {question:"What is the default font in Word 2019?", options:["Arial","Times New Roman","Calibri","Courier"], answer:"C"},
+  {question:"Which option is used for mail merge?", options:["Review","Insert","Mailings","Layout"], answer:"C"},
+  {question:"The blinking symbol showing position is called:", options:["Cursor","Pointer","Marker","Selector"], answer:"A"},
+  {question:"Shortcut to select all?", options:["Ctrl + S","Ctrl + E","Ctrl + A","Ctrl + F"], answer:"C"},
+  {question:"Watermark option is found in:", options:["Insert","Layout","Design","View"], answer:"C"},
+  {question:"Which feature compares two documents?", options:["Match","Combine","Review → Compare","Analyze"], answer:"C"},
+  {question:"Which saves a document automatically?", options:["AutoCorrect","AutoSave","QuickSave","SmartSave"], answer:"B"},
+  {question:"A red underline indicates:", options:["Wrong grammar","Repetition","Spelling mistake","Hyperlink"], answer:"C"},
+  {question:"A green underline means:", options:["Grammar error","Spelling error","Formatting error","Alignment error"], answer:"A"},
+  {question:"Track Changes is used for:", options:["Insert comments","Review editing","Track movement","View pages"], answer:"B"},
+  {question:"Which is maximum zoom level?", options:["200%","500%","1000%","6400%"], answer:"D"},
+  {question:"Which keyboard key deletes text to the right?", options:["Backspace","Delete","Shift","Ctrl"], answer:"B"},
+  {question:"Which tool copies formatting only?", options:["Format Painter","Copy","Paste","Page Setup"], answer:"A"},
+  {question:"Which is not a page size?", options:["A4","Legal","B5","A9"], answer:"D"},
+  {question:"Which shortcut inserts hyperlink?", options:["Ctrl + H","Ctrl + K","Ctrl + L","Ctrl + M"], answer:"B"},
+  {question:"Which item creates automatic date insertion?", options:["Date Stamp","Date & Time","Time Manager","AutoDate"], answer:"B"},
+  {question:"The maximum font size from dropdown is:", options:["72","100","150","200"], answer:"A"},
+  {question:"Which feature finds and replaces text?", options:["Lookup","Replace","Search","Update"], answer:"B"},
+  {question:"The default view in MS Word is:", options:["Draft","Web Layout","Print Layout","Outline"], answer:"C"},
+  {question:"A table is inserted from:", options:["Insert → Table","Layout → Table","View → Table","Home → Table"], answer:"A"},
+  {question:"Columns are created using:", options:["Page Setup → Columns","View → Columns","Insert → Columns","Layout → Columns"], answer:"D"},
+  {question:"Which element is repeated on every printed page?", options:["Styles","Paragraph","Header & Footer","Clipboard"], answer:"C"},
+  {question:"What is a template?", options:["Blank document","Pre-designed document","Stored data","New file"], answer:"B"},
+  {question:"To insert page number:", options:["Home → Number","Insert → Page Number","Layout → Page Number","File → Page Number"], answer:"B"},
+  {question:"Which feature arranges data alphabetically?", options:["Sorting","Filtering","Cleaning","Arrangement"], answer:"A"},
+  {question:"The blue underline indicates:", options:["Grammar","Misused word","Formatting","Hyperlink"], answer:"B"},
+  {question:"Which is NOT a text alignment?", options:["Left","Right","Middle","Justify"], answer:"C"},
+  {question:"Which key inserts page break?", options:["Ctrl + Enter","Ctrl + P","Ctrl + Shift + Enter","Alt + Enter"], answer:"A"},
+  {question:"Which option protects a document?", options:["File → Encrypt with Password","Review → Track","Insert → Protect","File → Lock"], answer:"A"},
+  {question:"A group of saved formatting settings is called:", options:["Style","Theme","Format Set","Tag"], answer:"A"},
+  {question:"Which part displays page number and word count?", options:["Status Bar","Taskbar","Menu Bar","Navigation Pane"], answer:"A"},
+  {question:"Which key moves to the start of a line?", options:["End","Home","Page Up","Shift"], answer:"B"},
+  {question:"How to insert shapes?", options:["Insert → Shapes","Layout → Shapes","View → Shapes","Tools → Shapes"], answer:"A"},
+  {question:"Which shortcut opens Notepad?", options:["Win + N","Win + R → notepad","Ctrl + N","Alt + N"], answer:"B"},
+  {question:"Which file extension is used by Notepad?", options:[".txt",".docx",".rtf",".npt"], answer:"A"},
+  {question:"Which menu in WordPad changes font style?", options:["Home","Insert","Format","Layout"], answer:"C"},
+  {question:"Shortcut to open WordPad?", options:["Win + W","Win + R → wordpad","Ctrl + W","Alt + W"], answer:"B"},
+  {question:"DOS command to list files?", options:["DIR","LIST","SHOW","FILES"], answer:"A"},
+  {question:"Full form of DOS?", options:["Disk Operating System","Data Operating System","Digital Operating Software","Direct Online System"], answer:"A"},
+  {question:"Shortcut to copy text?", options:["Ctrl + X","Ctrl + C","Ctrl + V","Ctrl + P"], answer:"B"},
+  {question:"Shortcut to paste text?", options:["Ctrl + X","Ctrl + C","Ctrl + V","Ctrl + P"], answer:"C"},
+  {question:"Which Word tab has Font & Paragraph groups?", options:["Home","Insert","Layout","Review"], answer:"A"},
+  {question:"Which tab inserts Picture?", options:["Home","Insert","Layout","Review"], answer:"B"},
+  {question:"Shortcut to save a document?", options:["Ctrl + S","Ctrl + O","Ctrl + P","Ctrl + N"], answer:"A"},
+  {question:"Paint tool draws freehand lines?", options:["Pencil","Brush","Eraser","Line"], answer:"A"},
+  {question:"Paint tool fills color?", options:["Pencil","Fill with Color","Spray","Shape"], answer:"B"},
+  {question:"DOS command to change directory?", options:["CD","MD","DIR","RD"], answer:"A"},
+  {question:"DOS command creates a directory?", options:["CD","MD","DIR","DEL"], answer:"B"},
+  {question:"DOS command deletes a file?", options:["DEL","ERASE","REMOVE","Both A & B"], answer:"D"},
+  {question:"Shortcut to bold text?", options:["Ctrl + B","Ctrl + I","Ctrl + U","Ctrl + L"], answer:"A"},
+  {question:"Shortcut to italicize text?", options:["Ctrl + B","Ctrl + I","Ctrl + U","Ctrl + T"], answer:"B"},
+  {question:"Shortcut to underline text?", options:["Ctrl + B","Ctrl + I","Ctrl + U","Ctrl + L"], answer:"C"},
+  {question:"Shortcut to open Print dialog?", options:["Ctrl + P","Ctrl + O","Ctrl + N","Ctrl + S"], answer:"A"},
+  {question:"Tool highlights text in Word?", options:["Text Color","Text Effects","Text Highlight Color","Font Color"], answer:"C"},
+  {question:"Bullets & Numbering group?", options:["Font","Paragraph","Layout","Insert"], answer:"B"},
+  {question:"Paint tool draws rectangles/circles?", options:["Pencil","Brush","Shapes","Fill"], answer:"C"},
+  {question:"Shortcut closes document?", options:["Ctrl + W","Ctrl + Q","Ctrl + F4","Both A & C"], answer:"D"},
+  {question:"Shortcut opens Find dialog?", options:["Ctrl + F","Ctrl + H","Ctrl + G","Ctrl + R"], answer:"A"},
+  {question:"Word feature adds automatic bullets?", options:["AutoFormat","AutoCorrect","Quick Styles","Track Changes"], answer:"A"},
+  {question:"Shortcut inserts hyperlink?", options:["Ctrl + K","Ctrl + H","Ctrl + L","Ctrl + I"], answer:"A"},
+  {question:"Insert table in Word?", options:["Home → Table","Insert → Table","Layout → Table","Review → Table"], answer:"B"},
+  {question:"DOS command removes directory?", options:["RD","DEL","CD","MD"], answer:"A"},
+  {question:"Shortcut to redo?", options:["Ctrl + Z","Ctrl + Y","Ctrl + R","Ctrl + Shift + Z"], answer:"B"},
+  {question:"Shortcut opens new document?", options:["Ctrl + N","Ctrl + O","Ctrl + S","Ctrl + P"], answer:"A"},
+  {question:"Shortcut opens Word Options?", options:["Alt + F → Options","Ctrl + O → Options","Alt + O → Options","Ctrl + F12"], answer:"A"},
+  {question:"Full form of URL?", options:["Uniform Resource Locator","Universal Reference Link","Uniform Reference Link","Universal Resource Locator"], answer:"A"},
+  {question:"Full form of HTTP?", options:["HyperText Transfer Protocol","HyperText Transmission Protocol","Hyper Transfer Text Protocol","Hyperlink Text Transfer Protocol"], answer:"A"},
+  {question:"Tab with Shapes, Pictures, Charts?", options:["Home","Insert","Layout","Review"], answer:"B"},
+  {question:"Shortcut Save As dialog?", options:["F12","Ctrl + S","Ctrl + Shift + S","Alt + F → Save As"], answer:"A"},
+  {question:"Paint tool erases content?", options:["Eraser","Pencil","Brush","Fill"], answer:"A"},
+  {question:"DOS command displays current directory?", options:["DIR","CD","PATH","MD"], answer:"B"},
+  {question:"Shortcut to select all text?", options:["Ctrl + A","Ctrl + E","Ctrl + S","Ctrl + L"], answer:"A"},
+  {question:"Shortcut to Replace dialog?", options:["Ctrl + H","Ctrl + F","Ctrl + R","Ctrl + G"], answer:"A"},
+  {question:"Shortcut center align text?", options:["Ctrl + L","Ctrl + E","Ctrl + R","Ctrl + J"], answer:"B"},
+  {question:"Shortcut left align text?", options:["Ctrl + L","Ctrl + E","Ctrl + R","Ctrl + J"], answer:"A"},
+  {question:"Shortcut right align text?", options:["Ctrl + L","Ctrl + E","Ctrl + R","Ctrl + J"], answer:"C"},
+  {question:"Shortcut justify alignment?", options:["Ctrl + L","Ctrl + E","Ctrl + R","Ctrl + J"], answer:"D"},
+  {question:"Shortcut opens Open dialog?", options:["Ctrl + O","Ctrl + N","Ctrl + S","Ctrl + P"], answer:"A"},
+  {question:"Shortcut to insert comment?", options:["Ctrl + M","Ctrl + Alt + M","Ctrl + Shift + C","Alt + C"], answer:"B"},
+  {question:"Shortcut increase font size?", options:["Ctrl + Shift + >","Ctrl + >","Ctrl + Shift + <","Ctrl + <"], answer:"A"},
+  {question:"Shortcut decrease font size?", options:["Ctrl + Shift + >","Ctrl + >","Ctrl + Shift + <","Ctrl + <"], answer:"C"},
+  {question:"Shortcut insert page break?", options:["Ctrl + Enter","Ctrl + P","Ctrl + Shift + Enter","Alt + Enter"], answer:"A"},
+  {question:"Shortcut open Font dialog?", options:["Ctrl + F","Ctrl + D","Ctrl + T","Ctrl + Shift + F"], answer:"B"}
+];
+
+let currentQ = 0;
+let userAnswers = new Array(questions.length).fill("");
+let time = 60*60; // 60 minutes in seconds
+let timerInterval;
+
+function login() {
+  const user = document.getElementById("username").value.trim();
+  const pass = document.getElementById("password").value.trim();
+  const regex = /^rgcsm(\d{3})$/;
+  const match = user.match(regex);
+  if(match && match[1] === pass) {
+    document.getElementById("loginPage").style.display="none";
+    document.getElementById("quizPage").style.display="block";
+    document.getElementById("usernameDisplay").innerText = user;
+    startTimer();
+    showQuestion(currentQ);
+    createNavCircles();
+  } else {
+    document.getElementById("loginError").innerText = "Invalid Login!";
+  }
+}
+
+function startTimer() {
+  timerInterval = setInterval(()=>{
+    let min = Math.floor(time/60);
+    let sec = time%60;
+    document.getElementById("timer").innerText = `Time Left: ${min.toString().padStart(2,'0')}:${sec.toString().padStart(2,'0')}`;
+    time--;
+    if(time < 0) {
+      clearInterval(timerInterval);
+      submitQuiz();
+    }
+  }, 1000);
+}
+
+function showQuestion(index) {
+  const q = questions[index];
+  document.getElementById("question").innerText = `Q${index+1}. ${q.question}`;
+  const optionsDiv = document.getElementById("options");
+  optionsDiv.innerHTML = "";
+  q.options.forEach((opt, i) => {
+    const label = document.createElement("label");
+    label.innerHTML = `<input type="radio" name="option" value="${String.fromCharCode(65+i)}" ${userAnswers[index]===String.fromCharCode(65+i)?"checked":""}> ${opt}`;
+    optionsDiv.appendChild(label);
+  });
+}
+
+function saveAnswer() {
+  const selected = document.querySelector('input[name="option"]:checked');
+  if(selected) {
+    userAnswers[currentQ] = selected.value;
+    document.getElementById("navCircles").children[currentQ].classList.add("attempted");
+  }
+}
+
+function nextQuestion() {
+  saveAnswer();
+  if(currentQ < questions.length -1) {
+    currentQ++;
+    showQuestion(currentQ);
+  }
+}
+
+function prevQuestion() {
+  saveAnswer();
+  if(currentQ > 0) {
+    currentQ--;
+    showQuestion(currentQ);
+  }
+}
+
+function createNavCircles() {
+  const navDiv = document.getElementById("navCircles");
+  navDiv.innerHTML = "";
+  for(let i=0;i<questions.length;i++) {
+    const span = document.createElement("span");
+    span.innerText = i+1;
+    span.onclick = () => { saveAnswer(); currentQ=i; showQuestion(currentQ); };
+    navDiv.appendChild(span);
+  }
+}
+
+function submitQuiz() {
+  saveAnswer();
+  clearInterval(timerInterval);
+  let score = 0;
+  for(let i=0;i<questions.length;i++) {
+    if(userAnswers[i]===questions[i].answer) score++;
+  }
+  document.getElementById("quizPage").style.display="none";
+  document.getElementById("resultPage").style.display="block";
+  document.getElementById("score").innerText = `Your Score: ${score} / ${questions.length}`;
+}
+</script>
+
+</body>
+</html>
